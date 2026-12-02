@@ -113,11 +113,8 @@
       <label class="l">Взять готовый пакет</label>
       <select id="readyPack" style="width:100%;padding:12px;border-radius:10px;font-size:16px">
         <option value="">Готовые пакеты…</option>
-        <option value="pakety/paket-1-zhivotnye-istoriya-dagestan.json">Пакет № 1: животные, история, Дагестан</option>
-        <option value="pakety/paket-2-literatura-kino-sport-kosmos-kavkaz.json">Пакет № 2: литература, кино, спорт, космос</option>
-        <option value="pakety/paket-3-kak-v-nastoyashchey-igre.json">Пакет № 3: как в настоящей игре</option>
-        <option value="pakety/paket-4-skazki-muzyka-rodnoy-kray.json">Пакет № 4: сказки, музыка, родной край</option>
       </select>
+      <p class="muted" style="margin:4px 0 0;font-size:14px">Тот же список, что на вкладке «Игра» в блоке «Вопросы на эту игру» (там же случайный и смешанный пакет).</p>
       <div class="row">
         <button id="btnDownload" class="gold">Скачать пакет</button>
         <button id="btnUpload">Загрузить пакет</button>
@@ -194,6 +191,7 @@ async function loadPackList() {
     const list = await r.json();
     packList = Array.isArray(list) ? list.filter((x) => x && x.file) : [];
   } catch (e) { packList = []; }
+  $('#readyPack').innerHTML = '<option value="">Готовые пакеты…</option>' + packList.map((x) => `<option value="${esc(x.file)}">${esc(x.title || x.file)}</option>`).join('');
 }
 async function fetchPack(file) {
   const r = await fetch('pakety/' + encodeURIComponent(file), { cache: 'no-store' });
@@ -842,15 +840,10 @@ $('#fileUpload').onchange = async (e) => {
   } catch (err) { alert('Не удалось загрузить пакет: ' + err.message); }
 };
 $('#readyPack').onchange = async (e) => {
-  const url = e.target.value; e.target.value = '';
-  if (!url) return;
-  if (!confirm('Заменить текущие вопросы выбранным пакетом? Сначала можно «Скачать пакет», чтобы не потерять свои.')) return;
-  try {
-    const r = await fetch(url, { cache: 'no-store' });
-    pack = normalizePack(await r.json());
-    savePack(); markCustom(true); renderEditor(); broadcast(); render();
-    toast('Пакет «' + pack.title + '» загружен');
-  } catch (err) { alert('Не удалось загрузить пакет: ' + err.message); }
+  const file = e.target.value; e.target.value = '';
+  if (!file) return;
+  if (!confirm('Заменить текущие вопросы выбранным пакетом? Счёт останется, но все вопросы на табло снова откроются. Свои правки можно сначала «Скачать пакет».')) return;
+  await P.use(file); renderEditor();
 };
 $('#btnDefault').onclick = async () => {
   if (!confirm('Заменить текущие вопросы стандартным пакетом? Сначала можно «Скачать пакет», чтобы не потерять свои.')) return;
