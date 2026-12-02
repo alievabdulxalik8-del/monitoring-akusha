@@ -108,6 +108,14 @@
         Чтобы перенести пакет на другой компьютер или приготовить несколько игр — «Скачать пакет» и потом «Загрузить пакет».</p>
       <label class="l">Название пакета</label>
       <input id="edTitle" />
+      <label class="l">Взять готовый пакет</label>
+      <select id="readyPack" style="width:100%;padding:12px;border-radius:10px;font-size:16px">
+        <option value="">Готовые пакеты…</option>
+        <option value="pakety/paket-1-zhivotnye-istoriya-dagestan.json">Пакет № 1: животные, история, Дагестан</option>
+        <option value="pakety/paket-2-literatura-kino-sport-kosmos-kavkaz.json">Пакет № 2: литература, кино, спорт, космос</option>
+        <option value="pakety/paket-3-kak-v-nastoyashchey-igre.json">Пакет № 3: как в настоящей игре</option>
+        <option value="pakety/paket-4-skazki-muzyka-rodnoy-kray.json">Пакет № 4: сказки, музыка, родной край</option>
+      </select>
       <div class="row">
         <button id="btnDownload" class="gold">Скачать пакет</button>
         <button id="btnUpload">Загрузить пакет</button>
@@ -748,6 +756,17 @@ $('#fileUpload').onchange = async (e) => {
   if (!f) return;
   try {
     pack = normalizePack(JSON.parse(await f.text()));
+    savePack(); markCustom(true); renderEditor(); broadcast(); render();
+    toast('Пакет «' + pack.title + '» загружен');
+  } catch (err) { alert('Не удалось загрузить пакет: ' + err.message); }
+};
+$('#readyPack').onchange = async (e) => {
+  const url = e.target.value; e.target.value = '';
+  if (!url) return;
+  if (!confirm('Заменить текущие вопросы выбранным пакетом? Сначала можно «Скачать пакет», чтобы не потерять свои.')) return;
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    pack = normalizePack(await r.json());
     savePack(); markCustom(true); renderEditor(); broadcast(); render();
     toast('Пакет «' + pack.title + '» загружен');
   } catch (err) { alert('Не удалось загрузить пакет: ' + err.message); }
