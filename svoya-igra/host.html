@@ -46,6 +46,8 @@
   table.final button { padding: 6px 10px; font-size: 14px; }
   table.final button.sel { outline: 3px solid #fff; }
   /* редактор */
+  .packs button { font-size: 15px; padding: 8px 12px; }
+  .packs button.sel { background: var(--gold); color: #1b1b1b; }
   .ed-theme { background: var(--bg2); border: 2px solid #2b3fa0; border-radius: 14px; padding: 12px; margin-bottom: 14px; }
   .ed-q { display: grid; grid-template-columns: 150px 1fr 1fr; gap: 8px; margin-top: 8px; align-items: start; }
   .ed-q .v { color: var(--gold); font-weight: 800; padding-top: 10px; }
@@ -180,6 +182,82 @@ async function loadDefaultPack() {
   return normalizePack(await r.json());
 }
 function savePack() { store.set(PACK_KEY, pack); }
+
+// ---------- Выбор пакета на игру ----------
+// Список пакетов на сайте — в pakety/index.json. Откуда взят текущий пакет — PACK_KEY + '_src'
+// (имя файла, 'mix' — смешанный, '' — стандартный questions.json).
+let packList = [];
+const PLAYED_KEY = 'svoya_played_packs';
+async function loadPackList() {
+  try {
+    const r = await fetch('pakety/index.json', { cache: 'no-store' });
+    const list = await r.json();
+    packList = Array.isArray(list) ? list.filter((x) => x && x.file) : [];
+  } catch (e) { packList = []; }
+}
+async function fetchPack(file) {
+  const r = await fetch('pakety/' + encodeURIComponent(file), { cache: 'no-store' });
+  if (!r.ok) throw new Error('файл ' + file + ' не найден');
+  return normalizePack(await r.json());
+}
+function packSrc() { return store.get(PACK_KEY + '_src', ''); }
+function setPack(p, src) {
+  pack = p; savePack(); markCustom(src === 'mix'); store.set(PACK_KEY + '_src', src);
+  S.played = {}; S.cur = null; S.special = null;
+  commit();
+  toast('Вопросы: «' + pack.title + '»');
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// пакеты, в которые на этом пульте уже играли, — чтобы «случайный» давал новый
+function markPackPlayed() {
+  const src = packSrc();
+  if (!src || src === 'mix') return;
+  const pl = store.get(PLAYED_KEY, []);
+  if (!pl.includes(src)) { pl.push(src); store.set(PLAYED_KEY, pl); }
+}
+const P = {
+  async use(file) {
+    try { setPack(await fetchPack(file), file); } catch (e) { alert('Не удалось загрузить пакет: ' + e.message); }
+  },
+  async random() {
+    if (!packList.length) return alert('Список пакетов не загрузился. Проверьте интернет.');
+    let played = store.get(PLAYED_KEY, []);
+    let fresh = packList.filter((x) => !played.includes(x.file) && x.file !== packSrc());
+    if (!fresh.length) { store.set(PLAYED_KEY, []); fresh = packList.filter((x) => x.file !== packSrc()); if (!fresh.length) fresh = packList; }
+    // пропускаем пакет, который и так сейчас стоит (например, стандартный — это копия одного из пакетов)
+    for (const x of shuffle(fresh.slice())) {
+      let p;
+      try { p = await fetchPack(x.file); } catch (e) { continue; }
+      if (p.title === pack.title && fresh.length > 1) continue;
+      setPack(p, x.file); return;
+    }
+    alert('Не удалось загрузить пакет. Проверьте интернет.');
+  },
+  async mix() {
+    if (!packList.length) return alert('Список пакетов не загрузился. Проверьте интернет.');
+    let all;
+    try { all = await Promise.all(packList.map((x) => fetchPack(x.file))); }
+    catch (e) { return alert('Не удалось загрузить пакеты: ' + e.message); }
+    const seen = new Set(), themes = [];
+    shuffle(all.flatMap((p) => p.themes)).forEach((t) => {
+      const k = t.name.trim().toLowerCase();
+      if (!seen.has(k) && t.questions.some((q) => q.q.trim())) { seen.add(k); themes.push(t); }
+    });
+    if (themes.length < 5) return alert('Тем не хватает, чтобы смешать (нужно 5).');
+    const finals = shuffle(all.map((p) => p.final).filter((f) => f.q.trim()));
+    setPack(normalizePack({ title: 'Сборная игра: ' + themes.slice(0, 5).map((t) => t.name).join(', '), themes: themes.slice(0, 5), final: finals[0] || {} }), 'mix');
+  },
+};
+function packChooserHtml() {
+  const src = packSrc();
+  return `<div class="panel" style="margin:14px 0 0;background:#0c1a5c">
+      <h2>Вопросы на эту игру</h2>
+      <div style="font-size:19px;margin-bottom:6px">Сейчас: <b class="gold-text">«${esc(pack.title)}»</b></div>
+      <div class="row"><button class="gold" data-a="packRandom">🎲 Случайный пакет</button><button class="gold" data-a="packMix">🔀 Смешать темы из всех пакетов</button></div>
+      ${packList.length ? `<div class="row packs">${packList.map((x) => `<button class="${x.file === src ? 'sel' : ''}" data-a="packUse" data-f="${esc(x.file)}">${esc(x.title || x.file)}</button>`).join('')}</div>` : ''}
+      <p class="muted" style="margin-bottom:0">«Случайный» выбирает пакет, в который на этом пульте ещё не играли. «Смешать» каждый раз собирает новые 5 тем.</p>
+    </div>`;
+}
 // пакет изменён вручную (редактор или загрузка файла) — тогда не подменяем его стандартным с сайта
 function markCustom(on) { store.set(PACK_KEY + '_custom', !!on); }
 
@@ -312,7 +390,7 @@ function onBuzz(m) {
 
 // ---------- Действия ведущего ----------
 const A = {
-  startBoard() { S.phase = 'board'; commit(); },
+  startBoard() { markPackPlayed(); S.phase = 'board'; commit(); },
   pick(t, i) {
     if (!['board', 'lobby', 'reveal'].includes(S.phase)) return;
     const key = t + '-' + i;
@@ -444,7 +522,7 @@ function renderControl() {
         <div><div style="font-size:22px">Игроки сканируют QR-код или открывают ссылку и вводят имя.</div>
         <p class="link">${esc(playUrl())}</p>
         <p class="muted">Подключилось: <b class="gold-text">${S.players.length}</b>. Позже тоже можно зайти.</p></div></div>
-        <div class="row"><button class="gold big" data-a="startBoard">Начать игру → табло</button></div>`;
+        <div class="row"><button class="gold big" data-a="startBoard">Начать игру → табло</button></div>` + packChooserHtml();
       break;
     case 'board': {
       const left = 25 - Object.keys(S.played).length;
@@ -606,6 +684,9 @@ document.addEventListener('click', (e) => {
     lastClick = Date.now();
   }
   if (a === 'pick') A.pick(+d.t, +d.i);
+  else if (a === 'packUse') P.use(d.f);
+  else if (a === 'packRandom') P.random();
+  else if (a === 'packMix') P.mix();
   else if (a === 'mark') A.mark(d.id, d.ok === '1');
   else if (a === 'addScore') A.addScore(d.id, +d.d);
   else if (a === 'setScore' || a === 'remove' || a === 'catGive' || a === 'aucWho') A[a](d.id);
@@ -623,11 +704,11 @@ $('#btnCopy').onclick = () => {
 };
 $('#btnScreen').onclick = () => window.open(SV.pageUrl('screen.html', S.room), '_blank');
 $('#btnRestart').onclick = () => {
-  if (!confirm('Начать заново с теми же игроками? Счёт обнулится, все вопросы снова откроются.')) return;
+  if (!confirm('Начать заново с теми же игроками? Счёт обнулится. Перед началом можно выбрать другие вопросы.')) return;
   const players = S.players.map((p) => ({ ...p, score: 0 }));
   const removed = S.removed;
   const round = S.round;
-  S = freshState(S.room, players); S.removed = removed; S.round = round; S.phase = 'board';
+  S = freshState(S.room, players); S.removed = removed; S.round = round;
   commit();
 };
 $('#btnNew').onclick = () => {
@@ -773,13 +854,19 @@ $('#readyPack').onchange = async (e) => {
 };
 $('#btnDefault').onclick = async () => {
   if (!confirm('Заменить текущие вопросы стандартным пакетом? Сначала можно «Скачать пакет», чтобы не потерять свои.')) return;
-  pack = await loadDefaultPack(); savePack(); markCustom(false); renderEditor(); broadcast(); render();
+  pack = await loadDefaultPack(); savePack(); markCustom(false); store.set(PACK_KEY + '_src', ''); renderEditor(); broadcast(); render();
 };
 
 // ---------- Запуск ----------
 SV.keepAwake();
 (async function init() {
-  try { pack = store.get(PACK_KEY, null) && store.get(PACK_KEY + '_custom', false) ? normalizePack(store.get(PACK_KEY)) : await loadDefaultPack(); }
+  await loadPackList();
+  try {
+    const src = packSrc();
+    if (store.get(PACK_KEY, null) && store.get(PACK_KEY + '_custom', false)) pack = normalizePack(store.get(PACK_KEY));
+    else if (src && src !== 'mix') { try { pack = await fetchPack(src); } catch (e) { pack = await loadDefaultPack(); store.set(PACK_KEY + '_src', ''); } }
+    else pack = await loadDefaultPack();
+  }
   catch (e) { alert('Не удалось загрузить вопросы: ' + e.message); return; }
   savePack();
   S = store.get(STATE_KEY, null) || freshState(newCode());
