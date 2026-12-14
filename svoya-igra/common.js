@@ -10,6 +10,37 @@
   SV.BUZZ_MS = 10000; // сколько секунд принимаются нажатия
   SV.FALSE_START_MS = 1000; // блокировка за фальстарт
 
+  SV.BR_MS = 60000; // брейн-ринг: минута на вопрос
+  SV.VN_MS = 10000; // «Верю — не верю»: 10 секунд
+
+  // Нажатие «сразу при касании» — работает и на старых телефонах без PointerEvent
+  SV.onPress = (el, fn) => {
+    if (window.PointerEvent) { el.addEventListener('pointerdown', fn); return; }
+    let lastTouch = 0;
+    el.addEventListener('touchstart', (e) => { lastTouch = Date.now(); fn(e); }, { passive: false });
+    el.addEventListener('mousedown', (e) => { if (Date.now() - lastTouch > 800) fn(e); });
+  };
+
+  // Полоска-таймер, которая плавно уменьшается (CSS-переход, без дёрганья)
+  SV.bar = (box, fill, show, left, total, running) => {
+    box.classList.toggle('hidden', !show);
+    if (!show) { fill._k = null; return; }
+    left = Math.max(0, Math.min(total, left));
+    const end = Date.now() + left;
+    const k = fill._k;
+    if (k && k.run === running && (running ? Math.abs(k.end - end) < 600 : k.left === left)) return;
+    fill._k = { run: running, end, left };
+    const set = (v) => { fill.style.webkitTransform = v; fill.style.transform = v; };
+    fill.style.webkitTransition = fill.style.transition = 'none';
+    set('scaleX(' + (left / total) + ')');
+    void fill.offsetWidth;
+    if (running && left > 0) {
+      fill.style.webkitTransition = '-webkit-transform ' + left + 'ms linear';
+      fill.style.transition = 'transform ' + left + 'ms linear';
+      set('scaleX(0)');
+    }
+  };
+
   SV.$ = (s, el) => (el || document).querySelector(s);
   SV.esc = (s) =>
     String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

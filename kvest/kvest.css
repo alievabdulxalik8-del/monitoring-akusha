@@ -1,0 +1,79 @@
+/* «Новогодний квест»: базовые стили (поверх light.css) */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--l-bg); color: var(--l-ink); font-family: var(--l-font); font-size: 17px; -webkit-tap-highlight-color: transparent; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; border: 0; border-radius: 14px; padding: 10px 16px; background: #ece8df; color: var(--l-ink); font-weight: 700; }
+button:disabled { opacity: 0.45; cursor: default; }
+input, textarea { background: #fff; color: var(--l-ink); border: 2px solid var(--l-line); border-radius: 12px; padding: 10px 12px; width: 100%; }
+.hidden { display: none !important; }
+.muted, .sub { color: var(--l-soft); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #d9a19a; vertical-align: middle; }
+.dot.on { background: #6cc495; }
+.qr svg { width: 100%; height: auto; display: block; background: #fff; border-radius: 10px; }
+.toast { position: fixed; bottom: 18px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: var(--l-ink); color: #fff;
+  padding: 12px 20px; border-radius: 14px; font-weight: 700; z-index: 30; max-width: 90vw; text-align: center; }
+
+/* ---------- Пульт ---------- */
+.kh { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; -webkit-align-items: center; align-items: center;
+  padding: 10px 14px; background: #ebe6db; position: -webkit-sticky; position: sticky; top: 0; z-index: 5; }
+.kh > * { margin: 4px 8px 4px 0; }
+.kh .ttl { font-size: 20px; font-weight: 800; }
+.kh b { font-size: 20px; letter-spacing: 0.1em; color: var(--l-gold-ink); }
+.kh .grow { -webkit-flex: 1; flex: 1; }
+.ghostb { background: #fff; border: 1px solid var(--l-line); }
+.warn { background: var(--l-red); color: var(--l-red-ink); padding: 10px 14px; font-weight: 700; }
+.steps { padding: 10px 14px 0; font-size: 15px; color: var(--l-soft); max-width: 1300px; margin: 0 auto; }
+.steps span { display: inline-block; padding: 4px 10px; border-radius: 999px; }
+.steps span.on { background: var(--l-ink); color: #fff; font-weight: 700; }
+.steps span.done { color: var(--l-green-ink); }
+.steps i { font-style: normal; margin: 0 2px; }
+main.lh { padding: 12px; max-width: 1300px; margin: 0 auto; }
+.lh .ans { background: #e3f4ea; color: var(--l-green-ink); border-radius: 14px; padding: 10px 14px; font-size: 19px; margin: 8px 0; }
+.lh .tm { margin-top: 12px; padding-top: 6px; }
+.lh .tm b { font-size: 18px; }
+.lh .qta { min-height: 220px; font-size: 15px; font-family: var(--l-font); }
+.lh .count small { font-size: 20px; color: var(--l-soft); font-weight: 600; }
+
+/* табло «Своей игры» */
+.kb { display: grid; grid-template-columns: minmax(90px, 1.6fr) repeat(5, 1fr); grid-gap: 5px; }
+.kt { background: #ebe6db; border-radius: 10px; padding: 8px; font-weight: 700; font-size: 15px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.kc { background: var(--l-blue); color: var(--l-blue-ink); border-radius: 10px; min-height: 52px; font-size: 22px; font-weight: 800;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; padding: 4px; }
+button.kc, .lh button.kc { background: var(--l-blue); color: var(--l-blue-ink); border-radius: 10px; }
+button.kc:hover, .lh button.kc:hover { background: #bcd4ef; }
+.kc.pl, .lh button.kc.pl, .lh button.kc.pl:hover { background: #f1eee7; color: transparent; }
+.kc.cur, .lh button.kc.cur { background: var(--l-gold); color: var(--l-gold-ink); }
+.kb.sm { grid-template-columns: minmax(64px, 1.6fr) repeat(5, 1fr); grid-gap: 3px; margin: 0 -8px; }
+.kb.sm .kt { font-size: 11px; padding: 4px; border-radius: 6px; word-break: break-word; text-align: left; }
+.kb.sm .kc { font-size: 14px; min-height: 34px; border-radius: 6px; }
+
+/* «Показать залу» */
+#hall { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--l-bg); z-index: 40; overflow: auto; padding: 4vh 5vw; text-align: center;
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: center; justify-content: center; cursor: pointer; }
+#hall .hint { position: fixed; bottom: 10px; left: 0; right: 0; color: var(--l-soft); font-size: 14px; }
+#hall .hq { font-size: 6vh; font-weight: 800; line-height: 1.25; margin: 2vh 0; }
+#hall .hs { font-size: 3.4vh; color: var(--l-soft); margin: 1vh 0; }
+#hall .hw { font-size: 9vh; font-weight: 800; color: var(--l-gold-ink); }
+#hall .ha { font-size: 5vh; font-weight: 800; color: var(--l-green-ink); margin-top: 2vh; }
+#hall .kb { max-width: 1100px; margin: 0 auto; width: 100%; }
+#hall .kt { font-size: 2.6vh; }
+#hall .kc { font-size: 5vh; min-height: 11vh; }
+#hall .lt-fest .n { font-size: 9vh; }
+#hall .lt-tab { max-width: 700px; margin: 2vh auto; font-size: 3.4vh; }
+
+/* ---------- Телефон игрока ---------- */
+body.ply, body.ply html { height: 100%; overflow: hidden; }
+body.ply { -webkit-user-select: none; user-select: none; }
+.form { max-width: 420px; margin: 0 auto; padding: 40px 22px; text-align: center; }
+.form .logo { font-size: 64px; }
+.form h1 { font-size: 30px; margin: 4px 0 10px; }
+.form p { font-size: 20px; color: var(--l-soft); }
+.form input { font-size: 26px; text-align: center; margin: 12px 0; -webkit-user-select: text; user-select: text; }
+.form button.big { width: 100%; font-size: 24px; padding: 18px; border-radius: 18px; }
+.pri, .pri:hover { background: var(--l-blue-ink); color: #fff; }
+#kickedMsg { color: var(--l-red-ink); }
+.lt-teams .cnt { color: var(--l-soft); font-weight: 600; }
+.lt-teams input { font-size: 22px; text-align: center; margin-top: 8px; -webkit-user-select: text; user-select: text; }
+.lt-teams button.mk, .lt-teams button.mk:hover { background: var(--l-blue-ink); color: #fff; border-color: var(--l-blue-ink); }
+#lt .conn { position: fixed; top: 0; left: 0; right: 0; background: var(--l-red); color: var(--l-red-ink); padding: 8px; font-size: 15px; }

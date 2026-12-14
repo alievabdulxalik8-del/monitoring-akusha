@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex" />
 <title>Своя игра — пульт ведущего</title>
 <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="light.css" />
 <style>
   body { font-size: 17px; }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; background: #06103a; position: sticky; top: 0; z-index: 5; }
@@ -46,8 +47,6 @@
   table.final button { padding: 6px 10px; font-size: 14px; }
   table.final button.sel { outline: 3px solid #fff; }
   /* редактор */
-  .packs button { font-size: 15px; padding: 8px 12px; }
-  .packs button.sel { background: var(--gold); color: #1b1b1b; }
   .ed-theme { background: var(--bg2); border: 2px solid #2b3fa0; border-radius: 14px; padding: 12px; margin-bottom: 14px; }
   .ed-q { display: grid; grid-template-columns: 150px 1fr 1fr; gap: 8px; margin-top: 8px; align-items: start; }
   .ed-q .v { color: var(--gold); font-weight: 800; padding-top: 10px; }
@@ -69,7 +68,9 @@
   <div class="status muted"><span class="dot" id="dot"></span><span id="status">подключаюсь…</span></div>
   <div class="grow"></div>
   <nav>
-    <button id="tabGame" class="on">Игра</button>
+    <button id="tabBr">Брейн-ринг</button>
+    <button id="tabVn">Верю — не верю</button>
+    <button id="tabGame" class="on">Своя игра</button>
     <button id="tabEdit">Вопросы</button>
     <button id="btnScreen" class="ghost" title="Открыть экран для проектора в новой вкладке">Экран ↗</button>
   </nav>
@@ -103,6 +104,66 @@
     </div>
   </section>
 
+  <section id="viewBr" class="hidden lh">
+    <div class="grid">
+      <div>
+        <div class="card" id="brMain"></div>
+        <div class="card"><h2>Счёт команд <span class="sub" style="font-size:14px">(−1 / +1 — поправить вручную)</span></h2><div id="brTeams"></div>
+          <div class="row"><button class="sm" data-a="brReset">Начать брейн-ринг заново</button></div></div>
+      </div>
+      <div>
+        <div class="card"><h2>Игроки и команды</h2><div id="brPlayers"></div></div>
+        <div class="card">
+          <h2>Настройки</h2>
+          <label class="l">Сколько команд</label><input id="brCount" type="number" min="2" max="10" style="width:90px" />
+          <label class="l">Названия команд</label><div id="brNames"></div>
+          <label class="l">Сколько команд выбывает по итогам тура</label><input id="brDrop" type="number" min="0" max="9" style="width:90px" />
+        </div>
+        <div class="card">
+          <h2>Вход для игроков</h2>
+          <div class="qr" id="qrBr" style="max-width:200px"></div>
+          <div class="link" id="linkBr"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewVn" class="hidden lh">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="row" style="align-items:center;margin-top:0"><div class="count" id="vnCount"></div><input id="vnNeed" type="number" min="1" max="40" style="width:80px;font-size:22px" /></div>
+          <div id="vnForm">
+            <label class="l">Утверждение (или выберите из списка справа)</label>
+            <textarea id="vnText" maxlength="300"></textarea>
+            <div class="row seg"><button id="vnSegYes" class="yes" data-a="vnTruthYes">Правильно: Верю</button><button id="vnSegNo" class="no" data-a="vnTruthNo">Правильно: Не верю</button></div>
+            <label class="l">Пояснение (покажется после «Показать», можно оставить пустым)</label>
+            <input id="vnNote" maxlength="300" style="width:100%" />
+          </div>
+          <div id="vnMain"></div>
+          <div class="row" id="vnBtns"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h2>Игроки</h2><div id="vnPlayers"></div>
+          <div class="row"><button class="sm" data-a="vnRestart">Начать отбор заново</button></div></div>
+        <div class="card">
+          <details><summary>Список утверждений (<span id="vnListN"></span>)</summary>
+            <div class="list" id="vnList" style="max-height:340px;overflow:auto;margin-top:8px"></div>
+            <label class="l" style="margin-top:12px">Вставить свой список — по одному на строку:<br><b>утверждение | верю или не верю | пояснение</b></label>
+            <textarea id="vnPaste" style="font-size:15px;min-height:110px"></textarea>
+            <div class="row"><button class="sm pri" data-a="vnLoadList">Заменить список</button><button class="sm" data-a="vnDefaultList">Стандартный список</button></div>
+          </details>
+        </div>
+        <div class="card">
+          <h2>Вход для игроков</h2>
+          <div class="qr" id="qrVn" style="max-width:200px"></div>
+          <div class="link" id="linkVn"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="viewEdit" class="hidden">
     <div class="panel">
       <h2>Пакет вопросов</h2>
@@ -110,11 +171,6 @@
         Чтобы перенести пакет на другой компьютер или приготовить несколько игр — «Скачать пакет» и потом «Загрузить пакет».</p>
       <label class="l">Название пакета</label>
       <input id="edTitle" />
-      <label class="l">Взять готовый пакет</label>
-      <select id="readyPack" style="width:100%;padding:12px;border-radius:10px;font-size:16px">
-        <option value="">Готовые пакеты…</option>
-      </select>
-      <p class="muted" style="margin:4px 0 0;font-size:14px">Тот же список, что на вкладке «Игра» в блоке «Вопросы на эту игру» (там же случайный и смешанный пакет).</p>
       <div class="row">
         <button id="btnDownload" class="gold">Скачать пакет</button>
         <button id="btnUpload">Загрузить пакет</button>
@@ -140,6 +196,7 @@
 <script src="lib/supabase.js"></script>
 <script src="config.js"></script>
 <script src="common.js"></script>
+<script src="host-modes.js"></script>
 <script>
 'use strict';
 const { $, esc, store, VALUES } = SV;
@@ -176,86 +233,11 @@ function normalizePack(p) {
 }
 async function loadDefaultPack() {
   const r = await fetch('questions.json', { cache: 'no-store' });
-  return normalizePack(await r.json());
+  const raw = await r.json();
+  if (Array.isArray(raw.vn)) vnDefault = vnParse(raw.vn.map((x) => [x.text, x.truth ? 'верю' : 'не верю', x.note || ''].join(' | ')).join('\n')).items;
+  return normalizePack(raw);
 }
 function savePack() { store.set(PACK_KEY, pack); }
-
-// ---------- Выбор пакета на игру ----------
-// Список пакетов на сайте — в pakety/index.json. Откуда взят текущий пакет — PACK_KEY + '_src'
-// (имя файла, 'mix' — смешанный, '' — стандартный questions.json).
-let packList = [];
-const PLAYED_KEY = 'svoya_played_packs';
-async function loadPackList() {
-  try {
-    const r = await fetch('pakety/index.json', { cache: 'no-store' });
-    const list = await r.json();
-    packList = Array.isArray(list) ? list.filter((x) => x && x.file) : [];
-  } catch (e) { packList = []; }
-  $('#readyPack').innerHTML = '<option value="">Готовые пакеты…</option>' + packList.map((x) => `<option value="${esc(x.file)}">${esc(x.title || x.file)}</option>`).join('');
-}
-async function fetchPack(file) {
-  const r = await fetch('pakety/' + encodeURIComponent(file), { cache: 'no-store' });
-  if (!r.ok) throw new Error('файл ' + file + ' не найден');
-  return normalizePack(await r.json());
-}
-function packSrc() { return store.get(PACK_KEY + '_src', ''); }
-function setPack(p, src) {
-  pack = p; savePack(); markCustom(src === 'mix'); store.set(PACK_KEY + '_src', src);
-  S.played = {}; S.cur = null; S.special = null;
-  commit();
-  toast('Вопросы: «' + pack.title + '»');
-}
-function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-// пакеты, в которые на этом пульте уже играли, — чтобы «случайный» давал новый
-function markPackPlayed() {
-  const src = packSrc();
-  if (!src || src === 'mix') return;
-  const pl = store.get(PLAYED_KEY, []);
-  if (!pl.includes(src)) { pl.push(src); store.set(PLAYED_KEY, pl); }
-}
-const P = {
-  async use(file) {
-    try { setPack(await fetchPack(file), file); } catch (e) { alert('Не удалось загрузить пакет: ' + e.message); }
-  },
-  async random() {
-    if (!packList.length) return alert('Список пакетов не загрузился. Проверьте интернет.');
-    let played = store.get(PLAYED_KEY, []);
-    let fresh = packList.filter((x) => !played.includes(x.file) && x.file !== packSrc());
-    if (!fresh.length) { store.set(PLAYED_KEY, []); fresh = packList.filter((x) => x.file !== packSrc()); if (!fresh.length) fresh = packList; }
-    // пропускаем пакет, который и так сейчас стоит (например, стандартный — это копия одного из пакетов)
-    for (const x of shuffle(fresh.slice())) {
-      let p;
-      try { p = await fetchPack(x.file); } catch (e) { continue; }
-      if (p.title === pack.title && fresh.length > 1) continue;
-      setPack(p, x.file); return;
-    }
-    alert('Не удалось загрузить пакет. Проверьте интернет.');
-  },
-  async mix() {
-    if (!packList.length) return alert('Список пакетов не загрузился. Проверьте интернет.');
-    let all;
-    try { all = await Promise.all(packList.map((x) => fetchPack(x.file))); }
-    catch (e) { return alert('Не удалось загрузить пакеты: ' + e.message); }
-    const seen = new Set(), themes = [];
-    shuffle(all.flatMap((p) => p.themes)).forEach((t) => {
-      const k = t.name.trim().toLowerCase();
-      if (!seen.has(k) && t.questions.some((q) => q.q.trim())) { seen.add(k); themes.push(t); }
-    });
-    if (themes.length < 5) return alert('Тем не хватает, чтобы смешать (нужно 5).');
-    const finals = shuffle(all.map((p) => p.final).filter((f) => f.q.trim()));
-    setPack(normalizePack({ title: 'Сборная игра: ' + themes.slice(0, 5).map((t) => t.name).join(', '), themes: themes.slice(0, 5), final: finals[0] || {} }), 'mix');
-  },
-};
-function packChooserHtml() {
-  const src = packSrc();
-  return `<div class="panel" style="margin:14px 0 0;background:#0c1a5c">
-      <h2>Вопросы на эту игру</h2>
-      <div style="font-size:19px;margin-bottom:6px">Сейчас: <b class="gold-text">«${esc(pack.title)}»</b></div>
-      <div class="row"><button class="gold" data-a="packRandom">🎲 Случайный пакет</button><button class="gold" data-a="packMix">🔀 Смешать темы из всех пакетов</button></div>
-      ${packList.length ? `<div class="row packs">${packList.map((x) => `<button class="${x.file === src ? 'sel' : ''}" data-a="packUse" data-f="${esc(x.file)}">${esc(x.title || x.file)}</button>`).join('')}</div>` : ''}
-      <p class="muted" style="margin-bottom:0">«Случайный» выбирает пакет, в который на этом пульте ещё не играли. «Смешать» каждый раз собирает новые 5 тем.</p>
-    </div>`;
-}
 // пакет изменён вручную (редактор или загрузка файла) — тогда не подменяем его стандартным с сайта
 function markCustom(on) { store.set(PACK_KEY + '_custom', !!on); }
 
@@ -263,7 +245,7 @@ function markCustom(on) { store.set(PACK_KEY + '_custom', !!on); }
 function newCode() { return String(Math.floor(1000 + Math.random() * 9000)); }
 function freshState(room, players) {
   return {
-    room, phase: 'lobby', players: players || [], removed: [], played: {},
+    room, mode: 'game', phase: 'lobby', players: players || [], removed: [], played: {},
     cur: null, round: 0, buzz: [], wrong: [], firstAt: 0, openUntil: 0,
     revealed: false, chooser: null, correctId: null, final: null,
     special: null, // кот в мешке / аукцион: {type, to, bet}
@@ -288,7 +270,7 @@ function publicState() {
   const fq = F && ['final_question', 'final_judge', 'final_results'].includes(S.phase);
   const fr = F && S.phase === 'final_results';
   return {
-    t: 'state', room: S.room, phase: S.phase, round: S.round,
+    t: 'state', room: S.room, mode: S.mode || 'game', br: brPublic(), vn: vnPublic(), phase: S.phase, round: S.round,
     players: S.players.map((p) => ({ id: p.id, name: p.name, score: p.score, online: isOnline(p.id) })),
     themes: pack.themes.map((t) => t.name),
     played: pack.themes.map((t, ti) => VALUES.map((v, i) => !!S.played[ti + '-' + i])),
@@ -350,7 +332,10 @@ function onMsg(m) {
       commit();
       break;
     }
-    case 'buzz': onBuzz(m); break;
+    case 'buzz': if ((S.mode || 'game') === 'game') onBuzz(m); break;
+    case 'brbuzz': brOnBuzz(m); break;
+    case 'team': brOnTeam(m); break;
+    case 'vn': vnOnAnswer(m); break;
     case 'bet': {
       const F = S.final;
       if (S.phase !== 'final_bets' || !F || !F.eligible.includes(m.id)) return;
@@ -388,7 +373,7 @@ function onBuzz(m) {
 
 // ---------- Действия ведущего ----------
 const A = {
-  startBoard() { markPackPlayed(); S.phase = 'board'; commit(); },
+  startBoard() { S.phase = 'board'; commit(); },
   pick(t, i) {
     if (!['board', 'lobby', 'reveal'].includes(S.phase)) return;
     const key = t + '-' + i;
@@ -501,6 +486,8 @@ const A = {
   },
 };
 
+Object.assign(A, BR, VN);
+
 // ---------- Отрисовка ----------
 function nameOf(id) { const p = player(id); return p ? p.name : '?'; }
 function fmtDt(ms) { return '+' + (ms / 1000).toFixed(2).replace('.', ',') + ' с'; }
@@ -520,7 +507,7 @@ function renderControl() {
         <div><div style="font-size:22px">Игроки сканируют QR-код или открывают ссылку и вводят имя.</div>
         <p class="link">${esc(playUrl())}</p>
         <p class="muted">Подключилось: <b class="gold-text">${S.players.length}</b>. Позже тоже можно зайти.</p></div></div>
-        <div class="row"><button class="gold big" data-a="startBoard">Начать игру → табло</button></div>` + packChooserHtml();
+        <div class="row"><button class="gold big" data-a="startBoard">Начать игру → табло</button></div>`;
       break;
     case 'board': {
       const left = 25 - Object.keys(S.played).length;
@@ -654,8 +641,9 @@ function playUrl() { return SV.pageUrl('play.html', S.room); }
 function render() {
   $('#room').textContent = S.room;
   renderControl(); renderBoard(); renderPlayers();
+  renderBr(); renderVn();
   const url = playUrl();
-  if ($('#linkSide').textContent !== url) { $('#linkSide').textContent = url; $('#qrSide').innerHTML = SV.qrSvg(url); }
+  ['Side', 'Br', 'Vn'].forEach((k) => { if ($('#link' + k).textContent !== url) { $('#link' + k).textContent = url; $('#qr' + k).innerHTML = SV.qrSvg(url); } });
 }
 
 // таймер 10 секунд
@@ -665,6 +653,7 @@ function tick() {
     const f = $('#tfill'); if (f) f.style.width = Math.max(0, (left / SV.BUZZ_MS) * 100) + '%';
     if (left <= 0) { S.phase = 'timeout'; commit(); }
   }
+  brTick(); vnTick();
 }
 setInterval(tick, 200);
 setInterval(broadcast, 4000); // на случай, если кто-то пропустил сообщение
@@ -677,17 +666,15 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) return;
   const a = b.dataset.a, d = b.dataset;
-  if (a !== 'addScore') {
+  if (a !== 'addScore' && a !== 'brAdd' && a !== 'vnTruthYes' && a !== 'vnTruthNo') {
     if (Date.now() - lastClick < 450) return;
     lastClick = Date.now();
   }
   if (a === 'pick') A.pick(+d.t, +d.i);
-  else if (a === 'packUse') P.use(d.f);
-  else if (a === 'packRandom') P.random();
-  else if (a === 'packMix') P.mix();
   else if (a === 'mark') A.mark(d.id, d.ok === '1');
   else if (a === 'addScore') A.addScore(d.id, +d.d);
   else if (a === 'setScore' || a === 'remove' || a === 'catGive' || a === 'aucWho') A[a](d.id);
+  else if (/^(br|vn)/.test(a) && A[a]) A[a](d);
   else if (A[a]) A[a]();
 });
 
@@ -702,11 +689,13 @@ $('#btnCopy').onclick = () => {
 };
 $('#btnScreen').onclick = () => window.open(SV.pageUrl('screen.html', S.room), '_blank');
 $('#btnRestart').onclick = () => {
-  if (!confirm('Начать заново с теми же игроками? Счёт обнулится. Перед началом можно выбрать другие вопросы.')) return;
+  if (!confirm('Начать заново с теми же игроками? Счёт обнулится, все вопросы снова откроются.')) return;
   const players = S.players.map((p) => ({ ...p, score: 0 }));
   const removed = S.removed;
   const round = S.round;
-  S = freshState(S.room, players); S.removed = removed; S.round = round;
+  const keep = { mode: S.mode, br: S.br, vn: S.vn };
+  S = freshState(S.room, players); S.removed = removed; S.round = round; S.phase = 'board';
+  Object.assign(S, keep);
   commit();
 };
 $('#btnNew').onclick = () => {
@@ -717,18 +706,33 @@ $('#btnNew').onclick = () => {
 
 document.addEventListener('input', (e) => {
   if (e.target.id === 'aucBet' && S.special) { S.special.bet = Number(e.target.value) || 0; save(); }
+  if (e.target.id === 'vnText') vnForm.idx = -1;
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'brCount') brSetTeams(+t.value);
+  else if (t.id === 'brDrop') { const v = Math.max(0, Math.min(9, +t.value | 0)); t.value = v; if (brInit().drop !== v) { S.br.drop = v; commit(); } }
+  else if (t.dataset && t.dataset.tname != null) { const v = t.value.trim().slice(0, 30) || 'Команда ' + (+t.dataset.tname + 1); if (brInit().teams[+t.dataset.tname] !== v) { S.br.teams[+t.dataset.tname] = v; commit(); } }
+  else if (t.dataset && t.dataset.move != null) { const br = brInit(); if (t.value === '') delete br.team[t.dataset.move]; else br.team[t.dataset.move] = +t.value; commit(); }
+  else if (t.id === 'vnNeed') { const v = Math.max(1, Math.min(40, +t.value | 0)); t.value = v; if (vnInit().need !== v) { S.vn.need = v; commit(); } }
 });
 
 // ---------- Вкладки ----------
-function showTab(edit) {
-  $('#viewGame').classList.toggle('hidden', edit);
-  $('#viewEdit').classList.toggle('hidden', !edit);
-  $('#tabGame').classList.toggle('on', !edit);
-  $('#tabEdit').classList.toggle('on', edit);
-  if (edit) renderEditor();
+// game — «Своя игра», br — брейн-ринг, vn — «Верю — не верю», edit — вопросы.
+// Выбранный режим (кроме «Вопросов») сразу видят игроки на телефонах.
+function showTab(name) {
+  const tabs = { game: ['#viewGame', '#tabGame'], br: ['#viewBr', '#tabBr'], vn: ['#viewVn', '#tabVn'], edit: ['#viewEdit', '#tabEdit'] };
+  Object.keys(tabs).forEach((k) => { $(tabs[k][0]).classList.toggle('hidden', k !== name); $(tabs[k][1]).classList.toggle('on', k === name); });
+  document.body.classList.toggle('lt', name === 'br' || name === 'vn');
+  if (name === 'edit') { renderEditor(); return; }
+  if (name === 'br') { brInit(); renderBrSettings(); }
+  if (name === 'vn') { vnInit(); if (S.vn.phase === 'ready' && !$('#vnText').value) { const i = vnNextIdx(); if (i >= 0) vnFillForm(i); } }
+  if ((S.mode || 'game') !== name) { S.mode = name; commit(); } else render();
 }
-$('#tabGame').onclick = () => showTab(false);
-$('#tabEdit').onclick = () => showTab(true);
+$('#tabGame').onclick = () => showTab('game');
+$('#tabBr').onclick = () => showTab('br');
+$('#tabVn').onclick = () => showTab('vn');
+$('#tabEdit').onclick = () => showTab('edit');
 
 // ---------- Редактор вопросов ----------
 let edTimer = null;
@@ -839,32 +843,25 @@ $('#fileUpload').onchange = async (e) => {
     toast('Пакет «' + pack.title + '» загружен');
   } catch (err) { alert('Не удалось загрузить пакет: ' + err.message); }
 };
-$('#readyPack').onchange = async (e) => {
-  const file = e.target.value; e.target.value = '';
-  if (!file) return;
-  if (!confirm('Заменить текущие вопросы выбранным пакетом? Счёт останется, но все вопросы на табло снова откроются. Свои правки можно сначала «Скачать пакет».')) return;
-  await P.use(file); renderEditor();
-};
 $('#btnDefault').onclick = async () => {
   if (!confirm('Заменить текущие вопросы стандартным пакетом? Сначала можно «Скачать пакет», чтобы не потерять свои.')) return;
-  pack = await loadDefaultPack(); savePack(); markCustom(false); store.set(PACK_KEY + '_src', ''); renderEditor(); broadcast(); render();
+  pack = await loadDefaultPack(); savePack(); markCustom(false); renderEditor(); broadcast(); render();
 };
 
 // ---------- Запуск ----------
 SV.keepAwake();
 (async function init() {
-  await loadPackList();
+  const custom = store.get(PACK_KEY, null) && store.get(PACK_KEY + '_custom', false);
   try {
-    const src = packSrc();
-    if (store.get(PACK_KEY, null) && store.get(PACK_KEY + '_custom', false)) pack = normalizePack(store.get(PACK_KEY));
-    else if (src && src !== 'mix') { try { pack = await fetchPack(src); } catch (e) { pack = await loadDefaultPack(); store.set(PACK_KEY + '_src', ''); } }
-    else pack = await loadDefaultPack();
-  }
-  catch (e) { alert('Не удалось загрузить вопросы: ' + e.message); return; }
+    let def = null;
+    try { def = await loadDefaultPack(); } catch (e) { if (!custom) throw e; }
+    pack = custom ? normalizePack(store.get(PACK_KEY)) : def;
+  } catch (e) { alert('Не удалось загрузить вопросы: ' + e.message); return; }
   savePack();
   S = store.get(STATE_KEY, null) || freshState(newCode());
+  if (!S.mode) S.mode = 'game';
   save();
-  render();
+  showTab(S.mode);
   conn = SV.connect(S.room, {
     key: 'host-' + SV.uid(),
     meta: { role: 'host' },

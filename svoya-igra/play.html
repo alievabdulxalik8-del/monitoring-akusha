@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex" />
 <title>Своя игра — игрок</title>
 <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="light.css" />
 <style>
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body { display: flex; flex-direction: column; font-size: 18px; user-select: none; -webkit-user-select: none; }
@@ -93,9 +94,19 @@
     <div class="final hidden" id="final"></div>
   </div>
 
+  <!-- Брейн-ринг и «Верю — не верю»: светлый экран -->
+  <div id="lt" class="hidden">
+    <div class="top" id="ltTop"></div>
+    <div class="main" id="ltMain"></div>
+    <div class="barbox hidden" id="ltBarBox"><div class="lt-bar"><div id="ltBar"></div></div></div>
+    <div class="btns" id="ltBtns"></div>
+    <div class="foot hidden" id="ltFoot"></div>
+  </div>
+
 <script src="lib/supabase.js"></script>
 <script src="config.js"></script>
 <script src="common.js"></script>
+<script src="play-modes.js"></script>
 <script>
 'use strict';
 const { $, esc, store } = SV;
@@ -210,7 +221,7 @@ function press(e) {
     render();
   }
 }
-$('#btn').addEventListener('pointerdown', press);
+SV.onPress($('#btn'), press);
 $('#btn').addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('keydown', (e) => { if (e.code === 'Space' && !/INPUT|TEXTAREA/.test(e.target.tagName)) press(e); });
 
@@ -267,6 +278,7 @@ function renderView() {
 }
 
 function render() {
+  if (renderModes()) return;
   if (!st || !mePlayer) {
     $('#myScore').textContent = '0';
     $('#info').textContent = st ? 'Входим в игру…' : 'Ищем игру… Ведущий должен открыть пульт.';

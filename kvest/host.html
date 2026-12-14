@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f4f1ea" />
+<meta name="robots" content="noindex" />
+<title>Новогодний квест — ведущий</title>
+<link rel="stylesheet" href="light.css" />
+<link rel="stylesheet" href="kvest.css" />
+</head>
+<body class="lt">
+<header class="kh">
+  <div class="ttl">🎄 Новогодний квест</div>
+  <div>Код: <b id="room">····</b></div>
+  <div class="muted"><span class="dot" id="dot"></span> <span id="status">подключаюсь…</span></div>
+  <div class="grow"></div>
+  <button id="btnHall" class="ghostb">Показать залу</button>
+  <button id="btnQs" class="ghostb">Вопросы</button>
+</header>
+<div id="dup" class="hidden warn">Пульт открыт ещё в одной вкладке или на другом устройстве. Закройте лишний, иначе игра будет сбиваться.</div>
+<div class="steps" id="steps"></div>
+
+<main class="lh">
+  <section id="viewGame" class="grid">
+    <div>
+      <div class="card" id="stage"></div>
+      <div class="card" id="scores"></div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Вход для игроков</h2>
+        <div class="qr" id="qr"></div>
+        <div class="link" id="link"></div>
+        <div class="row"><button class="sm" id="btnCopy">Копировать ссылку</button></div>
+      </div>
+      <div class="card">
+        <h2>Команды и игроки <span id="pc"></span></h2>
+        <div id="people"></div>
+        <div class="row"><input id="newTeam" maxlength="30" placeholder="Название новой команды" style="flex:1;min-width:150px" /><button class="sm" data-a="addTeam">Добавить</button></div>
+      </div>
+      <div class="card">
+        <h2>Игра</h2>
+        <div class="row"><button class="sm" data-a="restart">Начать заново, те же игроки</button><button class="sm" data-a="newGame">Новая игра (новый код)</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewQs" class="hidden">
+    <div class="card">
+      <h2>Этап 1. Брейн-ринг — по одному на строку: <b>вопрос | ответ</b></h2>
+      <textarea id="qBr" class="qta"></textarea>
+      <div class="row"><button class="sm pri" data-a="saveBr">Сохранить</button><button class="sm" data-a="defBr">Стандартные</button><span class="sub" id="nBr"></span></div>
+    </div>
+    <div class="card">
+      <h2>Этап 2. Верю — не верю: <b>утверждение | верю или не верю | пояснение</b></h2>
+      <textarea id="qVn" class="qta"></textarea>
+      <div class="row"><button class="sm pri" data-a="saveVn">Сохранить</button><button class="sm" data-a="defVn">Стандартные</button><span class="sub" id="nVn"></span></div>
+    </div>
+    <div class="card">
+      <h2>Этап 3. Своя игра: <b>тема | цена | вопрос | ответ</b> (5 тем по 5 вопросов)</h2>
+      <textarea id="qSi" class="qta"></textarea>
+      <div class="row"><button class="sm pri" data-a="saveSi">Сохранить</button><button class="sm" data-a="defSi">Стандартные</button><span class="sub" id="nSi"></span></div>
+    </div>
+    <div class="row"><button class="main pri" id="btnBack">← Назад к игре</button></div>
+  </section>
+</main>
+
+<div id="hall" class="hidden"><div id="hallIn"></div><div class="hint">нажмите, чтобы закрыть</div></div>
+
+<script src="lib/qrcode.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script src="host.js"></script>
+</body>
+</html>

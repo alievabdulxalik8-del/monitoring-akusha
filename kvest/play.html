@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#f4f1ea" />
+<meta name="robots" content="noindex" />
+<title>Новогодний квест</title>
+<link rel="stylesheet" href="light.css" />
+<link rel="stylesheet" href="kvest.css" />
+</head>
+<body class="lt ply">
+  <div id="vCode" class="form hidden">
+    <div class="logo">🎄</div>
+    <h1>Новогодний квест</h1>
+    <p>Введите код комнаты — его скажет ведущий:</p>
+    <input id="inCode" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off" />
+    <button class="big pri" id="goCode">Дальше</button>
+  </div>
+
+  <div id="vName" class="form hidden">
+    <div class="logo">🎄</div>
+    <h1>Новогодний квест</h1>
+    <p id="kickedMsg" class="hidden">Ведущий удалил вас из игры. Можно войти заново.</p>
+    <p>Как вас зовут?</p>
+    <input id="inName" maxlength="24" placeholder="Ваше имя" autocomplete="off" />
+    <button class="big pri" id="goName">Войти</button>
+  </div>
+
+  <div id="lt" class="hidden">
+    <div class="top" id="ltTop"></div>
+    <div class="main" id="ltMain"></div>
+    <div class="barbox hidden" id="ltBarBox"><div class="lt-bar"><div id="ltBar"></div></div></div>
+    <div class="btns" id="ltBtns"></div>
+    <div class="foot hidden" id="ltFoot"></div>
+    <div class="conn hidden" id="conn">Нет связи с ведущим… проверьте интернет</div>
+  </div>
+
+<script src="lib/supabase.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

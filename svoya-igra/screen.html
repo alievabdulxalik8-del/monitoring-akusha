@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex" />
 <title>Своя игра — экран</title>
 <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="light.css" />
 <style>
   html, body { height: 100%; overflow: hidden; }
   body { display: flex; flex-direction: column; font-size: 2.2vh; }
@@ -51,6 +52,16 @@
   #overlay b { color: var(--gold); }
   #noconn { position: fixed; bottom: 1vh; left: 1vw; font-size: 2vh; color: #ffb3b0; }
   #ask { margin: auto; text-align: center; font-size: 4vh; }
+  body.lt .top .title { color: var(--l-gold-ink); text-shadow: none; }
+  body.lt .lt-big { font-size: 10vh; } body.lt .lt-stmt { font-size: 6vh; max-width: 85vw; margin: 0 auto; }
+  body.lt .lt-say { font-size: 5vh; } body.lt .lt-sub { font-size: 3.2vh; } body.lt .lt-note { font-size: 3.4vh; }
+  body.lt .lt-card { max-width: 80vw; margin: 3vh auto 0; }
+  body.lt .lt-tab { font-size: 4vh; max-width: 70vw; margin: 2vh auto; }
+  body.lt .lt-fest .n { font-size: 8vh; } body.lt .lt-fest .t { font-size: 6vh; }
+  body.lt .lt-bar { max-width: 70vw; margin: 3vh auto 0; height: 2vh; }
+  body.lt .bottom { color: var(--l-soft); font-size: 3.4vh; text-align: center; }
+  body.lt .bottom b { color: var(--l-ink); margin-right: 2vw; }
+  body.lt #stage { text-align: center; font-family: var(--l-font); }
   #ask input { width: 30vh; font-size: 5vh; text-align: center; margin: 2vh 0; }
 </style>
 </head>
@@ -134,7 +145,43 @@ function onMsg(m) {
 
 function nameOf(id) { const p = st.players.find((x) => x.id === id); return p ? p.name : '?'; }
 
+// Брейн-ринг и «Верю — не верю» — светлый экран
+function renderLt() {
+  const lt = st.mode === 'br' && st.br || st.mode === 'vn' && st.vn;
+  document.body.classList.toggle('lt', !!lt);
+  if (!lt) return false;
+  $('#top').style.visibility = 'visible';
+  $('#top .title').textContent = st.mode === 'br' ? 'Брейн-ринг' : 'Верю — не верю';
+  const el = $('#stage'); el.style.justifyContent = 'center';
+  let h = '';
+  if (st.mode === 'br') {
+    const br = st.br, tn = (i) => esc((br.teams[i] || {}).name || '?');
+    $('#bottom').classList.remove('hidden');
+    $('#scores').innerHTML = br.teams.filter((t) => t.n).map((t) => esc(t.name) + ' <b>' + t.score + '</b>').join(' ');
+    if (br.results) h = '<div class="lt-say">Итоги тура</div><table class="lt-tab">' + br.results.rows.map((x) => `<tr class="${x.status}"><td>${esc(x.name)}</td><td class="s">${x.score}</td><td>${x.status === 'pass' ? 'прошла' : x.status === 'out' ? 'выбыла' : 'равенство'}</td></tr>`).join('') + '</table>';
+    else if (br.phase === 'ready') h = `<div class="lt-say">Слушайте вопрос</div>${br.extra ? '<div class="lt-sub">Дополнительный вопрос: ' + br.extra.map(tn).join(' и ') + '</div>' : ''}`;
+    else if (br.phase === 'run') h = `<div class="lt-say">Думаем!</div><div class="lt-bar"><div id="ltBar"></div></div>`;
+    else if (br.phase === 'answer') h = `<div class="lt-sub">Отвечает команда</div><div class="lt-big">${tn(br.who)}</div><div class="lt-bar"><div id="ltBar"></div></div>`;
+    else h = br.res && br.res.ok != null ? `<div class="lt-sub">Верно ответила команда</div><div class="lt-big">${tn(br.res.ok)}</div>` : `<div class="lt-say">${br.res && br.res.none === 'wrong' ? 'Все ошиблись' : 'Время вышло'}</div>`;
+    el.innerHTML = h;
+    const f = $('#ltBar'); if (f) SV.bar(f.parentNode, f, true, br.phase === 'run' ? br.timerLeft : br.left, SV.BR_MS, br.phase === 'run');
+  } else {
+    const vn = st.vn;
+    $('#bottom').classList.remove('hidden');
+    $('#scores').innerHTML = 'В игре: <b>' + vn.inGame + '</b>';
+    if (vn.finalists && vn.phase !== 'ask') h = '<div class="lt-fest"><div class="t">🎉 Финалисты</div>' + vn.finalists.map((id) => '<div class="n">' + esc(nameOf(id)) + '</div>').join('') + '</div>';
+    else if (vn.phase === 'ready') h = '<div class="lt-say">Ждём следующее утверждение…</div>';
+    else if (vn.phase === 'ask') h = `<div class="lt-stmt">${esc(vn.text)}</div><div class="lt-bar"><div id="ltBar"></div></div><div class="lt-sub" style="margin-top:2vh">Ответили: ${vn.done.length} из ${vn.part.length}</div>`;
+    else h = `<div class="lt-stmt">${esc(vn.text)}</div><div class="lt-card ${vn.truth ? 'ok' : 'no'}"><div class="lt-say">Правильно: ${vn.truth ? 'Верю' : 'Не верю'}</div>${vn.note ? '<div class="lt-note">' + esc(vn.note) + '</div>' : ''}</div>${vn.skipped ? '<div class="lt-sub" style="margin-top:2vh">Ошиблись все — никто не выбывает</div>' : ''}`;
+    el.innerHTML = h;
+    const f = $('#ltBar'); if (f) SV.bar(f.parentNode, f, true, vn.timerLeft || 0, SV.VN_MS, true);
+  }
+  return true;
+}
+
 function render() {
+  if (renderLt()) return;
+  $('#top .title').textContent = 'Своя игра';
   const ph = st.phase;
   const lobby = ph === 'lobby';
   $('#top').style.visibility = lobby ? 'hidden' : 'visible';
